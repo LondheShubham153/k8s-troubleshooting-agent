@@ -1,0 +1,19 @@
+# Symptom: Pod stuck Pending, FailedScheduling / Insufficient cpu.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pending-app
+  namespace: chaos
+  labels: {scenario: pending}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pending-app}}
+  template:
+    metadata: {labels: {app: pending-app}}
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27-alpine
+          resources:
+            requests: {cpu: "100", memory: 64Mi}
+            limits: {cpu: "100", memory: 128Mi}

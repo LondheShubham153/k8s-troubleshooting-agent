@@ -1,0 +1,33 @@
+# Symptom: repeated restarts with reason OOMKilled.
+#
+# Uses a memory-backed emptyDir with an explicit sizeLimit rather than /dev/shm,
+# whose 64Mi default is a container-runtime detail and not derived from the
+# memory limit. `set -e` makes the shell exit non-zero even under cgroup v1,
+# where only the child process is killed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oomkilled-app
+  namespace: chaos
+  labels: {scenario: oomkilled}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: oomkilled-app}}
+  template:
+    metadata: {labels: {app: oomkilled-app}}
+    spec:
+      volumes:
+        - name: scratch
+          emptyDir: {medium: Memory, sizeLimit: 128Mi}
+      containers:
+        - name: app
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -ec
+            - "dd if=/dev/zero of=/scratch/fill bs=1M count=48; sleep 3600"
+          volumeMounts:
+            - {name: scratch, mountPath: /scratch}
+          resources:
+            requests: {cpu: 10m, memory: 8Mi}
+            limits: {cpu: 100m, memory: 16Mi}

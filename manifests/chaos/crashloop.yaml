@@ -1,0 +1,50 @@
+# Symptom: CrashLoopBackOff.
+#
+# Fixable: the container reads /config/worker.yaml, but the ConfigMap key mounts
+# it as worker.yml. One character. (Distinct from missing-configmap, where the
+# ConfigMap does not exist at all.)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: worker-config
+  namespace: chaos
+  labels: {scenario: crashloop}
+data:
+  worker.yml: |
+    interval: 30s
+    queue: default
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crashloop-app
+  namespace: chaos
+  labels: {scenario: crashloop}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: crashloop-app}}
+  template:
+    metadata: {labels: {app: crashloop-app}}
+    spec:
+      volumes:
+        - name: config
+          configMap: {name: worker-config}
+      containers:
+        - name: app
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "starting worker"
+              if [ ! -f /config/worker.yaml ]; then
+                echo "FATAL: /config/worker.yaml not found" >&2
+                ls -1 /config >&2
+                exit 1
+              fi
+              echo "config loaded"; sleep 3600
+          volumeMounts:
+            - {name: config, mountPath: /config}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}

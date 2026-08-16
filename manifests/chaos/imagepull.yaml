@@ -1,0 +1,19 @@
+# Symptom: ImagePullBackOff / ErrImagePull.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: imagepull-app
+  namespace: chaos
+  labels: {scenario: imagepull}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: imagepull-app}}
+  template:
+    metadata: {labels: {app: imagepull-app}}
+    spec:
+      containers:
+        - name: app
+          image: nginx:v999-does-not-exist
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}

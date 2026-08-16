@@ -1,0 +1,32 @@
+# Environment
+.venv/
+.env
+.env.*
+!.env.example
+
+# Cluster credentials. A kind kubeconfig embeds a base64 client cert AND private
+# key with cluster-admin rights — `kind get kubeconfig > kubeconfig` is a common
+# move, so these must never be stageable.
+kubeconfig
+*.kubeconfig
+*.pem
+*.key
+*.crt
+
+# Agent runtime state — transcripts, audit log, pre-mutation backups.
+# Never commit: may contain cluster detail and is machine-local.
+.sessions/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store

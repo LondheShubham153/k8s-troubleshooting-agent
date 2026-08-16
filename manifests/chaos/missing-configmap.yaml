@@ -1,0 +1,32 @@
+# Symptom: CreateContainerConfigError — configmap "app-settings" not found.
+# The ConfigMap that exists is named app-config.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: chaos
+  labels: {scenario: missing-configmap}
+data:
+  LOG_LEVEL: debug
+  UPSTREAM_URL: http://upstream.chaos.svc.cluster.local:8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: configmap-app
+  namespace: chaos
+  labels: {scenario: missing-configmap}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: configmap-app}}
+  template:
+    metadata: {labels: {app: configmap-app}}
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27-alpine
+          envFrom:
+            - configMapRef: {name: app-settings}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
